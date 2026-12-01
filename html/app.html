@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time to Dance</title>
+
+
+    <link rel="stylesheet" href="../css/styles.css?v=17">
+    <link rel="stylesheet" href="../css/elegir.css?v=10">
+    <link rel="stylesheet" href="../css/aprender.css?v=2">
+    <link rel="stylesheet" href="../css/pregunta.css?v=3">
+    <link rel="stylesheet" href="../css/app.css?v=2">
+
+
+    <!-- MoveNet (todo local): TFJS + pose-detection + modelo en ../movenet/ -->
+    <script src="../tfjs-core.js"></script>
+    <script src="../tfjs-converter.js"></script>
+    <script src="../tfjs-backend-webgl.js"></script>
+    <script src="../pose-detection.js"></script>
+</head>
+
+
+<body data-pantalla="connect">
+
+
+    <video id="fondo-global" class="fondo-global" autoplay loop muted playsinline preload="auto">
+        <source src="../img/fondo-4K.webm" type="video/webm">
+    </video>
+
+
+    <section class="wrap-pantalla" id="pantalla-connect">
+        <div id="connect" class="connect screen">
+            <div class="connect-content">
+                <h1 class="">CONNECT</h1>
+                <p class="">Click anywhere to connect the platform</p>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="wrap-pantalla" id="pantalla-camara">
+        <div id="screen-camara" class="connect screen camara-screen">
+            <div class="connect-content">
+                <h1 class="">CAMERA</h1>
+                <p class="">Choose the platform camera</p>
+                <ul id="lista-camaras" class="lista-camaras"></ul>
+                <button id="camara-normal" type="button">Use the default camera</button>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="wrap-pantalla" id="pantalla-cta">
+        <div id="screen-cta" class="screen cta">
+            <div id="tdo">
+                <div id="tdo-layout">
+
+                    <div class="scroll" id="scroll-izq"></div>
+
+                    <div id="cta-text-container">
+                        <div id="cta-title-container"></div>
+                        <div id="cta-sub-container"></div>
+                    </div>
+
+                    <p class="prompt-universal">Tap above to continue</p>
+
+                    <div class="scroll" id="scroll-der"></div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="wrap-pantalla" id="pantalla-elegir">
+        <div id="screen-elegir" class="screen elegir">
+            <div class="elegir-card liquid-glass liquid-glass--refract">
+
+                <div class="elegir-header">
+                    <span class="elegir-header-hueco" aria-hidden="true"></span>
+
+                    <div class="elegir-titulo">
+                        <p class="elegir-hint">↑ Learn about this dance</p>
+                        <h2 id="dance-name" class="nombre-danza"></h2>
+                    </div>
+
+                    <div id="dance-continente" class="dance-continente">
+                        <img id="continente-img" class="continente-img" alt="">
+                        <span id="continente-nombre" class="continente-nombre"></span>
+                    </div>
+                </div>
+
+                <div class="coverflow">
+                    <span class="flecha flecha-izq">←</span>
+                    <div id="cuadros" class="coverflow-ventana">
+                        <div id="cuadros-fila" class="coverflow-fila"></div>
+                    </div>
+                    <span class="flecha flecha-der">→</span>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+
+    <section class="wrap-pantalla" id="pantalla-aprender">
+        <div id="screen-aprender" class="screen aprender">
+            <div class="aprender-card liquid-glass liquid-glass--refract">
+
+                <div class="aprender-header">
+                    <div class="aprender-titulo">
+                        <span class="aprender-kicker">Learn</span>
+                        <h2 id="aprender-nombre" class="nombre-danza"></h2>
+                    </div>
+
+                    <div id="aprender-continente" class="dance-continente">
+                        <img id="aprender-continente-img" class="continente-img" alt="">
+                        <span id="aprender-continente-nombre" class="continente-nombre"></span>
+                    </div>
+                </div>
+
+                <div class="aprender-cuerpo">
+                    <p id="aprender-historia" class="aprender-historia"></p>
+                </div>
+
+                <p class="aprender-prompt">Tap above to continue</p>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="wrap-pantalla" id="pantalla-detector">
+        <div id="screen-detector" class="screen detector">
+            <h1 id="ejercicio-titulo" class="">Master the Basic Step before you hit the Dance Floor</h1>
+
+            <div class="detector-grid">
+                <div class="zona-ejercicio">
+                    <div class="img-container">
+                        <video id="ejercicio-video" autoplay loop muted playsinline></video>
+                    </div>
+                </div>
+
+                <div class="zona-centro">
+                    <div class="game-container liquid-glass liquid-glass--refract">
+                        <video id="webcam" data-muteable="0" autoplay playsinline style="display: none;"></video>
+                        <canvas id="output_canvas"></canvas>
+                    </div>
+
+                    <div class="stats-panel liquid-glass liquid-glass--refract-strong">
+                        <div id="instruction-bundle">
+                            <div id="exercise-instruction-panel">Loading...</div>
+                            <div id="reps-count-panel">Reps: 0 / 0</div>
+
+                            <div id="placa-hint"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-container liquid-glass liquid-glass--refract">
+                        <div id="progress-bar"></div>
+                        <div id="perc-text">0%</div>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div id="parada-paso">
+                <div class="parada-paso-caja">
+                    <div id="parada-paso-flecha">
+                        <img src="../img/arrow-up.svg" alt="">
+                    </div>
+                    <p>Press forward to continue<br>to the next step</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="wrap-pantalla" id="pantalla-juego">
+        <div id="screen-game" class="screen game bg-game-layout">
+            <div id="ui-controls" style="display:none;">
+                <button id="connectBtn">Connect Arduino</button>
+                <button id="playBtn">Play</button>
+                <div id="status">Arduino not connected</div>
+            </div>
+
+            <header>
+
+                <div class="game-badge">
+                    <h1 id="dance-title-game">Time to Dance</h1>
+                </div>
+            </header>
+
+            <div class="main-game">
+                <div class="grid-container" id="grid">
+                    <div class="grid-item" id="zero"></div>
+                    <div class="grid-item" id="target-UP"><img src="../img/arrow-up.svg" alt="Up"></div>
+                    <div class="grid-item" id="zero"></div>
+                    <div class="grid-item" id="target-LEFT"><img src="../img/arrow-left.svg" alt="Left"></div>
+                    <div class="grid-item" id="centro"> <img src="../img/glass-circle.svg" alt=""></div>
+                    <div class="grid-item" id="target-RIGHT"><img src="../img/arrow-right.svg" alt="Right"></div>
+                    <div class="grid-item" id="zero"></div>
+                    <div class="grid-item" id="target-DOWN"><img src="../img/arrow-down.svg" alt="Down"></div>
+                    <div class="grid-item" id="zero"></div>
+                </div>
+            </div>
+
+
+            <div id="hit-feedback" class="hit-feedback" aria-live="polite"></div>
+
+
+            <div class="hud-bottom">
+                <div id="combo-banner" class="combo-banner activo" aria-live="polite">
+                    <span class="pasos-cap">Steps</span>
+                    <span class="pasos-num" id="pasos-num">0</span>
+                    <span class="pasos-sub">hit</span>
+                    <div class="combo-sep" aria-hidden="true"></div>
+                    <div class="combo-fila">
+                        <span class="combo-num" id="combo-num">0</span>
+                        <span class="combo-lbl">in a row</span>
+                    </div>
+                    <div class="combo-x" id="combo-x"></div>
+                </div>
+
+
+                <div id="score-display" class="">
+                    <span class="score-cap">Points</span>
+                    <span class="score-num" id="score-value">0</span>
+                    <span class="score-combo" id="score-combo"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="wrap-pantalla" id="pantalla-pregunta">
+        <div id="screen-pregunta" class="screen pregunta">
+            <div class="pregunta-card liquid-glass liquid-glass--refract">
+                <figure class="pregunta-media">
+                    <img id="pregunta-imagen" class="pregunta-imagen" src="../img/dances/salsa.webp" alt="">
+                    <figcaption id="pregunta-baile" class="pregunta-baile"></figcaption>
+                </figure>
+
+                <div class="pregunta-contenido">
+                    <h2 id="pregunta-texto" class="pregunta-texto"></h2>
+                    <div id="pregunta-respuestas" class="pregunta-respuestas" role="group" aria-label="Answer choices"></div>
+                    <p id="pregunta-feedback" class="pregunta-feedback" aria-live="polite"></p>
+                    <p id="pregunta-ayuda" class="pregunta-ayuda" aria-hidden="true">
+                        <span class="ayuda-item ayuda-navegar"><kbd>↓</kbd><span class="ayuda-texto">Choose</span></span>
+                        <span class="ayuda-item ayuda-confirmar"><kbd>↑</kbd><span class="ayuda-texto ayuda-accion">Confirm</span></span>
+                    </p>
+                </div>
+
+                <button id="pregunta-skip" class="pregunta-btn pregunta-btn-skip" type="button">Skip</button>
+                <button id="pregunta-finish" class="pregunta-btn pregunta-btn-finish" type="button">Finish</button>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="wrap-pantalla" id="seccion-score">
+        <div id="pantalla-score" class="screen score-screen">
+            <div class="score-wrapper">
+                <img src="../img/title-en.png" alt="Score" class="score-title-img">
+
+                <div class="profile-card">
+
+                    <div class="pc-col-ficha">
+
+                        <div class="pc-cover">
+                            <img id="pc-cover-img" src="../img/cover-placeholder.webp" alt="">
+                            <div class="pc-cover-veil"></div>
+                        </div>
+
+                        <div class="pc-head">
+
+                            <div class="pc-avatar">
+                                <img id="pc-avatar-img" src="../img/avatar.svg" alt="">
+                            </div>
+
+                            <div class="pc-ident">
+                                <div class="pc-iniciales">
+                                    <input id="pc-nombre" class="pc-nombre-input" type="text" maxlength="12"
+                                           placeholder="Your name" autocomplete="off" autocapitalize="words"
+                                           spellcheck="false" aria-label="Enter your name for the leaderboard"
+                                           aria-describedby="pc-pista">
+                                </div>
+                                <p id="pc-pista" class="pc-pista">Enter your name for the leaderboard</p>
+                            </div>
+
+                            <div class="pc-dance">
+                                <span class="pc-dance-label">Dance</span>
+                                <span id="pc-dance-nombre" class="pc-dance-nombre">Salsa</span>
+                            </div>
+                        </div>
+
+
+
+                        <div class="pc-hero">
+                            <span class="pc-hero-label">Points</span>
+                            <span class="pc-hero-val" id="pc-rating">0</span>
+                        </div>
+
+
+                        <div class="pc-congrats">
+                            <h2 class="pc-congrats-titulo">Congratulations!</h2>
+                            <p class="pc-funfact-lab">Fun fact about the song</p>
+                            <p id="pc-funfact" class="pc-funfact"></p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="pc-col-ranking">
+                        <div id="leaderboard" class="leaderboard">
+                            <h3 id="lb-title">Top 5</h3>
+                            <ol id="lb-list" class="lb-list"></ol>
+                        </div>
+                    </div>
+
+                    <button id="restartBtn" class="pc-cta">
+                        <span class="pc-cta-flecha" aria-hidden="true">&rarr;</span>
+                        <span id="pc-cta-txt">Play Again</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <svg width="0" height="0" aria-hidden="true" focusable="false"
+         style="position:absolute; pointer-events:none; opacity:0">
+        <defs>
+            <filter id="liquid-glass-filter" x="0" y="0" width="100%" height="100%"
+                    color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="0.008 0.012"
+                              numOctaves="1" seed="7" result="ruido" />
+                <feGaussianBlur in="ruido" stdDeviation="1" result="ruidoSuave" />
+                <feDisplacementMap in="SourceGraphic" in2="ruidoSuave"
+                                   scale="20" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+
+            <filter id="liquid-glass-strong" x="0" y="0" width="100%" height="100%"
+                    color-interpolation-filters="sRGB">
+                <feTurbulence type="fractalNoise" baseFrequency="0.006 0.010"
+                              numOctaves="1" seed="19" result="ruido" />
+                <feGaussianBlur in="ruido" stdDeviation="1.2" result="ruidoSuave" />
+                <feDisplacementMap in="SourceGraphic" in2="ruidoSuave"
+                                   scale="34" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+        </defs>
+    </svg>
+
+
+    <div id="game-debugger" style="display: none;
+         position: fixed; top: 20px; right: 20px; background-color: rgba(20, 20, 20, 0.95); color: white; border: 2px solid #ffcc00; border-radius: 10px; padding: 15px; z-index: 100000; font-family: monospace; flex-direction: column; gap: 8px; box-shadow: 0px 10px 25px rgba(0,0,0,0.5); width: 180px;"></div>
+
+
+    <script src="../js/state.js?v=15"></script>
+    <script src="../js/sesion.js?v=10"></script>
+    <script src="../js/navegacion.js?v=12"></script>
+    <script src="../js/audio.js?v=9"></script>
+    <script src="../js/debugger.js?v=18"></script>
+    <script src="../js/entrada.js?v=16"></script>
+    <script src="../js/precarga.js?v=3"></script>
+    <script src="../js/pantalla-conectar.js?v=11"></script>
+    <script src="../js/pantalla-cta.js?v=10"></script>
+    <script src="../js/leaderboard.js?v=13"></script>
+    <script src="../js/pantalla-elegir.js?v=21"></script>
+    <script src="../js/pantalla-aprender.js?v=2"></script>
+    <script src="../js/senal-fondo.js?v=1"></script>
+    <script src="../js/pantalla-detector.js?v=43"></script>
+    <script src="../js/pantalla-juego.js?v=21"></script>
+    <script src="../js/pantalla-pregunta.js?v=5"></script>
+    <script src="../js/pantalla-score.js?v=14"></script>
+    <script src="../js/inicio.js?v=10"></script>
+    <script src="../js/app.js?v=8"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', arrancarApp);
+    </script>
+
+</body>
+</html>
